@@ -14,6 +14,7 @@ const elements = {
     filterCategory: document.getElementById('filter-category'),
     resultsCount: document.getElementById('results-count'),
     btnRefresh: document.getElementById('btn-refresh'),
+    btnTheme: document.getElementById('btn-theme'),
     
     // Stats
     statFollowing: document.getElementById('stat-following'),
@@ -24,6 +25,7 @@ const elements = {
 
 // Inicialización al cargar la página
 document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
     fetchData();
     setupEventListeners();
 });
@@ -31,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // Registrar eventos
 function setupEventListeners() {
     elements.btnRefresh.addEventListener('click', fetchData);
+    elements.btnTheme.addEventListener('click', toggleTheme);
     elements.searchInput.addEventListener('input', handleSearchInput);
     elements.clearSearch.addEventListener('click', clearSearch);
     elements.filterRelation.addEventListener('change', filterAndRender);
@@ -288,4 +291,37 @@ window.handleImageError = function(imgElement, initials) {
 function showLoading(show) {
     elements.loading.style.opacity = show ? '1' : '0';
     elements.loading.style.pointerEvents = show ? 'all' : 'none';
+}
+
+// Inicializar el Tema al cargar la página
+function initTheme() {
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        updateThemeIcon(true);
+    } else {
+        document.body.classList.remove('light-theme');
+        updateThemeIcon(false);
+    }
+}
+
+// Alternar el tema (oscuro/claro)
+function toggleTheme() {
+    const isLight = document.body.classList.toggle('light-theme');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    updateThemeIcon(isLight);
+}
+
+// Actualizar el ícono de sol/luna en el botón
+function updateThemeIcon(isLight) {
+    const icon = elements.btnTheme.querySelector('i');
+    if (icon) {
+        if (isLight) {
+            icon.className = 'fa-solid fa-moon';
+            elements.btnTheme.title = 'Cambiar a Modo Oscuro';
+        } else {
+            icon.className = 'fa-solid fa-sun';
+            elements.btnTheme.title = 'Cambiar a Modo Claro';
+        }
+    }
 }
