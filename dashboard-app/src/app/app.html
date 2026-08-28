@@ -1,0 +1,152 @@
+<!-- Background Decor -->
+<div class="fixed top-0 left-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none">
+    <div class="circle circle-1 absolute rounded-full filter blur-[120px] opacity-45 top-[-10%] right-[10%] w-[500px] h-[500px] bg-gradient-to-br from-[rgba(195,73,255,0.4)] to-transparent transition-opacity duration-300"></div>
+    <div class="circle circle-2 absolute rounded-full filter blur-[120px] opacity-45 bottom-[-10%] left-[10%] w-[600px] h-[600px] bg-gradient-to-br from-[rgba(255,59,147,0.3)] to-transparent transition-opacity duration-300"></div>
+</div>
+
+<div class="max-w-[1300px] mx-auto px-5 py-10 min-h-screen">
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-10 pb-5 border-b border-[var(--border-color)]">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tight title-text">
+                InstaDiff <span class="bg-gradient-to-r from-[#c349ff] to-[#ff3b93] bg-clip-text text-transparent">Dashboard</span>
+            </h1>
+            <p class="text-[var(--text-secondary)] text-[0.95rem] mt-1 font-light">Análisis de relaciones y clasificación inteligente de perfiles (Angular SSR + Tailwind)</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button (click)="toggleTheme()" id="btn-theme" class="btn-theme" [attr.title]="isLightTheme() ? 'Cambiar a Modo Oscuro' : 'Cambiar a Modo Claro'">
+                <i class="fa-solid" [class.fa-moon]="isLightTheme()" [class.fa-sun]="!isLightTheme()"></i>
+            </button>
+            <button (click)="fetchData()" id="btn-refresh" class="btn-refresh" title="Recargar Datos">
+                <i class="fa-solid fa-arrows-rotate" [class.animate-spin]="loading()"></i> Recargar
+            </button>
+        </div>
+    </header>
+
+    <!-- Loading Overlay -->
+    @if (loading()) {
+        <div class="fixed top-0 left-0 w-screen h-screen bg-[#0b071a]/85 backdrop-blur-sm flex flex-col justify-center items-center z-50">
+            <div class="w-[50px] h-[50px] border-3 border-[#c349ff]/10 border-t-[#c349ff] rounded-full animate-spin mb-5 shadow-[0_0_20px_rgba(195,73,255,0.4)]"></div>
+            <p class="text-white text-lg font-medium">Cargando perfiles...</p>
+        </div>
+    }
+
+    <!-- Dashboard Metrics Summary -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+        <div class="metric-card card-following">
+            <div class="metric-icon"><i class="fa-solid fa-user-plus"></i></div>
+            <div class="metric-info">
+                <span class="metric-title">Seguidos</span>
+                <h3>{{statFollowing()}}</h3>
+            </div>
+        </div>
+        <div class="metric-card card-followers">
+            <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="metric-info">
+                <span class="metric-title">Seguidores</span>
+                <h3>{{statFollowers()}}</h3>
+            </div>
+        </div>
+        <div class="metric-card card-mutuals">
+            <div class="metric-icon"><i class="fa-solid fa-user-group"></i></div>
+            <div class="metric-info">
+                <span class="metric-title">Mutuos</span>
+                <h3>{{statMutuals()}}</h3>
+            </div>
+        </div>
+        <div class="metric-card card-not-following">
+            <div class="metric-icon"><i class="fa-solid fa-user-slash"></i></div>
+            <div class="metric-info">
+                <span class="metric-title">No te Siguen</span>
+                <h3>{{statNotFollowing()}}</h3>
+            </div>
+        </div>
+    </section>
+
+    <!-- Controls Section (Search & Filter) -->
+    <section class="bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-[18px] p-6 mb-6 backdrop-blur-md flex flex-col md:flex-row gap-5 items-end justify-between transition-all duration-300">
+        <!-- Search Input with Label -->
+        <div class="flex flex-col gap-1.5 flex-1 w-full">
+            <label for="search-input" class="text-[0.75rem] uppercase tracking-wider text-[var(--text-secondary)] font-semibold ml-0.5">Buscar</label>
+            <div class="relative w-full">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"></i>
+                <input type="text" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" id="search-input" placeholder="Buscar por username o nombre..." class="w-full bg-black/25 border border-[var(--border-color)] rounded-xl py-3 pl-11 pr-11 text-[var(--text-primary)] outline-none focus:border-[#c349ff] focus:shadow-[0_0_10px_rgba(195,73,255,0.2)] focus:bg-black/40 transition-all">
+                @if (searchQuery()) {
+                    <button (click)="clearSearch()" id="clear-search" class="absolute right-4 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                }
+            </div>
+        </div>
+
+        <!-- Relationship Filter -->
+        <div class="flex flex-col gap-1.5 w-full md:w-[240px]">
+            <label for="filter-relation" class="text-[0.75rem] uppercase tracking-wider text-[var(--text-secondary)] font-semibold ml-0.5">Relación</label>
+            <select [value]="relationFilter()" (change)="relationFilter.set($any($event.target).value)" id="filter-relation" class="w-full bg-black/25 border border-[var(--border-color)] rounded-xl py-3 pl-4 pr-10 text-[var(--text-primary)] outline-none cursor-pointer hover:border-[var(--border-hover)] hover:bg-black/35 transition-all appearance-none select-wrapper-arrow">
+                <option value="all">Todas las cuentas</option>
+                <option value="sigo-no-siguen">Sigo y no me siguen</option>
+                <option value="siguen-no-sigo">Me siguen y no sigo</option>
+                <option value="mutual">Seguidores Mutuos</option>
+            </select>
+        </div>
+
+        <!-- Category Filter -->
+        <div class="flex flex-col gap-1.5 w-full md:w-[240px]">
+            <label for="filter-category" class="text-[0.75rem] uppercase tracking-wider text-[var(--text-secondary)] font-semibold ml-0.5">Categoría</label>
+            <select [value]="categoryFilter()" (change)="categoryFilter.set($any($event.target).value)" id="filter-category" class="w-full bg-black/25 border border-[var(--border-color)] rounded-xl py-3 pl-4 pr-10 text-[var(--text-primary)] outline-none cursor-pointer hover:border-[var(--border-hover)] hover:bg-black/35 transition-all appearance-none select-wrapper-arrow">
+                <option value="all">Todas las categorías</option>
+                <option value="persona_real">Personas Reales</option>
+                <option value="creador">Creadores</option>
+                <option value="marca">Marcas</option>
+                <option value="emprendimiento_pyme">Pymes / Tiendas</option>
+                <option value="memes">Memes / Confesiones</option>
+                <option value="noticias">Noticias / Radios</option>
+                <option value="institucion_organizacion">Instituciones</option>
+                <option value="inactiva_spam">Inactivas / Spam</option>
+                <option value="sin_clasificar">Sin Clasificar</option>
+            </select>
+        </div>
+    </section>
+
+    <!-- Active Filters Display -->
+    <div class="mb-5 px-1">
+        <p id="results-count" class="text-sm text-[var(--text-secondary)] font-medium">Mostrando {{filteredList().length}} cuenta{{filteredList().length !== 1 ? 's' : ''}}</p>
+    </div>
+
+    <!-- Profiles Grid -->
+    <main id="profiles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+        @for (user of filteredList(); track user.username) {
+            <div class="profile-card">
+                <div class="profile-avatar-container">
+                    @if (user.photo && !user.photo.includes('profile-pic-null')) {
+                        <img class="profile-avatar" [src]="'/api/image-proxy?url=' + encodeUrl(user.photo)" [alt]="user.username" (error)="handleImageError($event, getInitials(user.username))">
+                    } @else {
+                        <div class="avatar-fallback">{{getInitials(user.username)}}</div>
+                    }
+                </div>
+                <h4 class="profile-username" [attr.title]="user.username">{{user.username}}</h4>
+                <p class="profile-name" [attr.title]="user.name" [innerHTML]="user.name || '<i>Sin nombre visible</i>'"></p>
+                
+                <div class="profile-badges">
+                    <!-- Badge de Relación -->
+                    @if (user.mutuo) { <span class="badge badge-rel-mutuo">Mutuo</span> }
+                    @if (user.lo_sigo && !user.me_sigue) { <span class="badge badge-rel-sigo">No te Sigue</span> }
+                    @if (user.me_sigue && !user.lo_sigo) { <span class="badge badge-rel-me-sigue">No lo Sigues</span> }
+                    
+                    <!-- Badge de Categoría -->
+                    <span class="badge" [class]="'badge-cat-' + user.categoria">{{categoryLabels[user.categoria] || 'Sin Clasificar'}}</span>
+                </div>
+                
+                <a [href]="'https://instagram.com/' + user.username" target="_blank" class="profile-link">
+                    <i class="fa-brands fa-instagram"></i> Ver Perfil
+                </a>
+            </div>
+        } @empty {
+            <div class="col-span-full py-20 px-5 text-center bg-[var(--bg-secondary)] border border-dashed border-[var(--border-color)] rounded-2xl text-[var(--text-secondary)] backdrop-blur-md">
+                <i class="fa-solid fa-users-slash text-5xl mb-5 text-[#c349ff] opacity-70"></i>
+                <h4 class="text-[1.2rem] text-[var(--text-primary)] font-bold mb-2">No se encontraron perfiles</h4>
+                <p class="text-sm max-w-[400px] mx-auto">Prueba ajustando los filtros o la palabra de búsqueda.</p>
+            </div>
+        }
+    </main>
+</div>
