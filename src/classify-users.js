@@ -70,20 +70,36 @@ Lista a clasificar:
 ${JSON.stringify(batch.map(u => ({ username: u.username, name: u.name })), null, 2)}
 `;
 
-    try {
-        const result = await model.generateContent({
-            contents: [{ role: 'user', parts: [{ text: prompt }] }],
-            generationConfig: {
-                responseMimeType: 'application/json',
-            }
-        });
+    const maxRetries = 3;
+    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+            const result = await model.generateContent({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                }
+            });
 
-        const responseText = result.response.text();
-        const parsed = JSON.parse(responseText);
-        return parsed.categorias || [];
-    } catch (error) {
-        console.error('⚠️ Error procesando lote:', error.message);
-        return [];
+            const responseText = result.response.text();
+            const parsed = JSON.parse(responseText);
+            return parsed.categorias || [];
+        } catch (error) {
+            console.error(`⚠️ Error procesando lote (Intento ${attempt}/${maxRetries}):`, error.message);
+            
+            if (attempt < maxRetries) {
+                // Detectar si es un error de cuota/tasa de límite (429) para esperar los 45s requeridos
+                const isRateLimit = error.message.includes('429') || 
+                                    error.message.toLowerCase().includes('quota') || 
+                                    error.message.toLowerCase().includes('too many requests');
+                                    
+                const backoffTime = isRateLimit ? 45000 : (attempt * 5000); // 45s para cuota, 5s/10s para otros errores
+                console.log(`Esperando ${backoffTime / 1000} segundos antes de reintentar...`);
+                await sleep(backoffTime);
+            } else {
+                console.error('❌ Se alcanzaron los límites de reintentos para este lote.');
+                return [];
+            }
+        }
     }
 }
 
@@ -108,10 +124,10 @@ async function start() {
             });
         }
         
-        // Espera de 4 segundos entre lotes para evitar límites de tasa
+        // Espera de 12 segundos entre lotes para evitar límites de tasa de la API gratuita
         if (i + batchSize < users.length) {
-            console.log('Esperando 4 segundos antes del siguiente lote...');
-            await sleep(4000);
+            console.log('Esperando 12 segundos antes del siguiente lote...');
+            await sleep(12000);
         }
     }
     
