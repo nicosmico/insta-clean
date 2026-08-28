@@ -145,7 +145,6 @@ body {
 .btn-refresh:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: var(--border-hover);
-    transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(195, 73, 255, 0.25);
 }
 
@@ -219,7 +218,6 @@ body {
 .card-not-following::before { background: #ff5e49; }
 
 .metric-card:hover {
-    transform: translateY(-4px);
     border-color: var(--border-hover);
     box-shadow: 0 12px 24px rgba(0,0,0,0.3), 0 0 15px var(--accent-glow);
 }
@@ -405,7 +403,6 @@ body {
 }
 
 .profile-card:hover {
-    transform: translateY(-5px);
     border-color: var(--border-hover);
     box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(255, 255, 255, 0.02);
 }
@@ -532,7 +529,6 @@ body {
     background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
     border-color: transparent;
     color: #fff;
-    transform: translateY(-2px);
     box-shadow: 0 8px 16px rgba(195, 73, 255, 0.3);
 }
 

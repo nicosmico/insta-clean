@@ -73,12 +73,21 @@ async function fetchData() {
 function consolidateData() {
     const userMap = new Map();
 
+    // Helper de normalización
+    function normalizeUsername(username) {
+        if (!username) return '';
+        let cleaned = username.split('·')[0];
+        cleaned = cleaned.replace(/Verificado$/, '');
+        return cleaned.trim().toLowerCase();
+    }
+
     // 1. Procesar a quienes sigo
     following.forEach(user => {
         if (!user || !user.username) return;
-        userMap.set(user.username, {
+        const cleanUsername = normalizeUsername(user.username);
+        userMap.set(cleanUsername, {
             photo: user.photo,
-            username: user.username,
+            username: cleanUsername,
             name: user.name || '',
             lo_sigo: true,
             me_sigue: false,
@@ -90,14 +99,15 @@ function consolidateData() {
     // 2. Procesar quienes me siguen
     followers.forEach(user => {
         if (!user || !user.username) return;
-        if (userMap.has(user.username)) {
-            const existing = userMap.get(user.username);
+        const cleanUsername = normalizeUsername(user.username);
+        if (userMap.has(cleanUsername)) {
+            const existing = userMap.get(cleanUsername);
             existing.me_sigue = true;
             existing.mutuo = true;
         } else {
-            userMap.set(user.username, {
+            userMap.set(cleanUsername, {
                 photo: user.photo,
-                username: user.username,
+                username: cleanUsername,
                 name: user.name || '',
                 lo_sigo: false,
                 me_sigue: true,
@@ -110,8 +120,9 @@ function consolidateData() {
     // 3. Cruzar con la clasificación por IA (si existe)
     classified.forEach(c => {
         if (!c || !c.username) return;
-        if (userMap.has(c.username)) {
-            userMap.get(c.username).categoria = c.categoria;
+        const cleanUsername = normalizeUsername(c.username);
+        if (userMap.has(cleanUsername)) {
+            userMap.get(cleanUsername).categoria = c.categoria;
         }
     });
 
