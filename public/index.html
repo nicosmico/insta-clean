@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Relationship Dashboard</title>
+    <!-- Outfit Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="background-decor">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1>InstaDiff <span class="logo-accent">Dashboard</span></h1>
+                <p class="subtitle">Análisis de relaciones y clasificación inteligente de perfiles</p>
+            </div>
+            <div class="header-actions">
+                <button id="btn-refresh" class="btn-refresh" title="Recargar Datos">
+                    <i class="fa-solid fa-arrows-rotate"></i> Recargar
+                </button>
+            </div>
+        </header>
+
+        <!-- Loading Overlay -->
+        <div id="loading" class="loading-overlay">
+            <div class="spinner"></div>
+            <p>Cargando perfiles...</p>
+        </div>
+
+        <!-- Dashboard Metrics Summary -->
+        <section class="metrics-grid">
+            <div class="metric-card card-following">
+                <div class="metric-icon"><i class="fa-solid fa-user-plus"></i></div>
+                <div class="metric-info">
+                    <span class="metric-title">Seguidos</span>
+                    <h3 id="stat-following">0</h3>
+                </div>
+            </div>
+            <div class="metric-card card-followers">
+                <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="metric-info">
+                    <span class="metric-title">Seguidores</span>
+                    <h3 id="stat-followers">0</h3>
+                </div>
+            </div>
+            <div class="metric-card card-mutuals">
+                <div class="metric-icon"><i class="fa-solid fa-user-group"></i></div>
+                <div class="metric-info">
+                    <span class="metric-title">Mutuos</span>
+                    <h3 id="stat-mutuals">0</h3>
+                </div>
+            </div>
+            <div class="metric-card card-not-following">
+                <div class="metric-icon"><i class="fa-solid fa-user-slash"></i></div>
+                <div class="metric-info">
+                    <span class="metric-title">No te Siguen</span>
+                    <h3 id="stat-not-following">0</h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Controls Section (Search & Filter) -->
+        <section class="controls-panel">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Buscar por username o nombre...">
+                <button id="clear-search" class="clear-search" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="filters-box">
+                <!-- Relationship Filter -->
+                <div class="select-wrapper">
+                    <label for="filter-relation">Relación</label>
+                    <select id="filter-relation">
+                        <option value="all">Todas las cuentas</option>
+                        <option value="sigo-no-siguen">Sigo y no me siguen</option>
+                        <option value="siguen-no-sigo">Me siguen y no sigo</option>
+                        <option value="mutual">Seguidores Mutuos</option>
+                    </select>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="select-wrapper">
+                    <label for="filter-category">Categoría</label>
+                    <select id="filter-category">
+                        <option value="all">Todas las categorías</option>
+                        <option value="persona_real">Personas Reales</option>
+                        <option value="creador">Creadores</option>
+                        <option value="marca">Marcas</option>
+                        <option value="emprendimiento_pyme">Pymes / Tiendas</option>
+                        <option value="memes">Memes / Confesiones</option>
+                        <option value="noticias">Noticias / Radios</option>
+                        <option value="institucion_organizacion">Instituciones</option>
+                        <option value="inactiva_spam">Inactivas / Spam</option>
+                        <option value="sin_clasificar">Sin Clasificar</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Active Filters Display / Info -->
+        <div class="results-meta">
+            <p id="results-count">Mostrando 0 cuentas</p>
+        </div>
+
+        <!-- Profiles Grid -->
+        <main id="profiles-grid" class="profiles-grid">
+            <!-- Cards will be dynamically inserted here -->
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
