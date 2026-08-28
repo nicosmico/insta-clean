@@ -251,7 +251,7 @@ function renderGrid(usersToRender) {
         card.innerHTML = `
             <div class="profile-avatar-container">
                 ${user.photo && !user.photo.includes('profile-pic-null') ? 
-                    `<img class="profile-avatar" src="${user.photo}" alt="${user.username}" onerror="handleImageError(this, '${initials}')">` :
+                    `<img class="profile-avatar" src="/api/image-proxy?url=${encodeURIComponent(user.photo)}" alt="${user.username}" onerror="handleImageError(this, '${initials}')">` :
                     `<div class="avatar-fallback">${initials}</div>`
                 }
             </div>
